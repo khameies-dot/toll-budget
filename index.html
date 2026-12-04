@@ -192,7 +192,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
     <div class="eyebrow sec">This Month</div>
     <div class="kpis">
       <div class="kpi"><div class="k">Safe / Day</div><div class="v num" id="k-safe"></div><div class="h num" id="k-safe-h"></div></div>
-      <div class="kpi"><div class="k">Auto Recommend</div><div class="v num" id="k-auto"></div><div class="h num">Remaining ÷ days left</div></div>
+      <div class="kpi"><div class="k" id="k2-k">Projected Month-End</div><div class="v num" id="k-auto"></div><div class="h num" id="k2-h"></div></div>
       <div class="kpi"><div class="k">Avg. Spending</div><div class="v num" id="k-avg"></div><div class="h num" id="k-avg-h">Per active day</div></div>
       <div class="kpi"><div class="k">Budget Used</div><div class="v num" id="k-used"></div><div class="h num" id="k-used-h"></div></div>
     </div>
@@ -280,7 +280,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <input type="file" id="b-file" accept="application/json,.json" class="hidden">
     </div>
-    <div class="ver">Toll Budget v1.1</div>
+    <div class="ver">Toll Budget v1.2</div>
   </section>
 </div>
 
@@ -439,7 +439,19 @@ function renderHome() {
   // KPIs
   $('k-safe').textContent = noBudget ? '—' : money(c.remaining <= 0 ? 0 : c.safe);
   $('k-safe-h').textContent = noBudget ? 'Set budget first' : (c.manual ? 'Manual limit' : 'Auto calculated');
-  $('k-auto').textContent = noBudget ? '—' : money(c.auto);
+  // KPI 2: Manual mode → Auto Recommend (to compare); Auto mode → Projected Month-End (avoids duplicate of Safe/Day)
+  if (c.manual) {
+    $('k2-k').textContent = 'Auto Recommend';
+    $('k-auto').textContent = noBudget ? '—' : money(c.auto);
+    $('k-auto').style.color = '';
+    $('k2-h').textContent = 'Remaining ÷ days left';
+  } else {
+    const over = !noBudget && c.projected > c.budget;
+    $('k2-k').textContent = 'Projected Month-End';
+    $('k-auto').textContent = c.spent ? money(c.projected) : '—';
+    $('k-auto').style.color = (over && c.day >= 3) ? 'var(--bad)' : '';
+    $('k2-h').textContent = noBudget || !c.spent ? 'At current pace' : (over ? `${money(c.projected - c.budget)} over budget` : `${money(c.budget - c.projected)} under budget`);
+  }
   $('k-avg').textContent = c.activeDays ? money(c.avgActive) : '—';
   $('k-avg').style.color = (!noBudget && c.activeDays && c.avgActive > c.safe) ? 'var(--crit)' : '';
   $('k-avg-h').textContent = `Per active day · ${c.activeDays} day${c.activeDays === 1 ? '' : 's'}`;
