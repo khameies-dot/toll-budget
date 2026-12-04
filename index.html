@@ -61,7 +61,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .hero .safe{font-size:15px;font-weight:600}
 .hero .safe b{font-weight:800}
 .hero .safe small{color:rgba(255,255,255,.75);font-size:12px;font-weight:500;margin-left:4px}
-.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:18px 0 8px}
+.tbox{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18)}
+.tbox .tr{text-align:right}
+.tbox .tl{font-size:11px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.05em}
+.tbox .tv{font-size:24px;font-weight:800;line-height:1.2}
+.tbox .ts{font-size:11px;color:rgba(255,255,255,.8)}
+.tbox .tv.over{color:#FFD27A}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:16px 0 8px}
 .bar i{display:block;height:100%;border-radius:99px;background:#fff;width:0;transition:width .35s ease}
 .hero .sub{font-size:11px;color:rgba(255,255,255,.85);display:flex;justify-content:space-between}
 .cta{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#fff;color:#1550D8;font-weight:800}
@@ -177,6 +183,10 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       <div class="hero-top"><div class="lbl" id="h-lbl">Remaining Budget</div><span class="chip s-ok" id="h-status">On Track</span></div>
       <div class="big num" id="h-remaining">฿0</div>
       <div class="safe num" id="h-safe"></div>
+      <div class="tbox num" id="h-tbox">
+        <div><div class="tl">Today spent</div><div class="tv" id="t-spent">฿0</div><div class="ts" id="t-trips"></div></div>
+        <div class="tr"><div class="tl">Today's limit</div><div class="tv" id="t-limit">฿0</div><div class="ts" id="t-left"></div></div>
+      </div>
       <div class="bar"><i id="h-bar"></i></div>
       <div class="sub num"><span id="h-spent"></span><span id="h-budget"></span></div>
       <button class="cta hidden" id="h-setbudget">Set monthly budget →</button>
@@ -280,7 +290,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <input type="file" id="b-file" accept="application/json,.json" class="hidden">
     </div>
-    <div class="ver">Toll Budget v1.2</div>
+    <div class="ver">Toll Budget v1.3</div>
   </section>
 </div>
 
@@ -423,7 +433,16 @@ function renderHome() {
       (c.manual ? `<small>My limit · Auto ${money(c.auto)}</small>` : `<small>${c.remDays} days left</small>`);
   }
   const bar = $('h-bar'); bar.style.width = Math.min(100, c.pct * 100) + '%';
-  $('h-spent').textContent = `${money(c.spent)} spent` + (c.todayTx.length ? ` · today ${amt(sum(c.todayTx))}` : '');
+  $('h-spent').textContent = `${money(c.spent)} spent this month`;
+  // Today box: limit for today = start-of-day allowance (before today's spending), so it doesn't shrink as you spend
+  const tSpent = sum(c.todayTx);
+  const tLimit = c.manual ? c.manualVal : Math.max(0, Math.floor((c.remaining + tSpent) / c.remDays));
+  $('h-tbox').classList.toggle('hidden', noBudget && !tSpent);
+  $('t-spent').textContent = amt(tSpent);
+  $('t-spent').classList.toggle('over', !noBudget && tSpent > tLimit);
+  $('t-trips').textContent = c.todayTx.length ? `${c.todayTx.length} trip${c.todayTx.length > 1 ? 's' : ''}` : 'No trips yet';
+  $('t-limit').textContent = noBudget ? '—' : money(tLimit);
+  $('t-left').textContent = noBudget ? '' : (tSpent > tLimit ? `${money(tSpent - tLimit)} over` : `${money(tLimit - tSpent)} left`);
   $('h-budget').textContent = noBudget ? '' : `Budget ${money(c.budget)}`;
   const r = $('h-risk'); r.classList.toggle('hidden', !c.risks.length); r.innerHTML = c.risks.map(x => `<div>${x}</div>`).join('');
   const ok = $('h-ok'); const showOk = !noBudget && !c.risks.length && c.spent <= c.budget && c.spent > 0;

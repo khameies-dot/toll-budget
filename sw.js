@@ -1,6 +1,6 @@
 // Toll Budget service worker — app shell works offline.
 // Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'toll-budget-v1.2.0';
+const VERSION = 'toll-budget-v1.3.0';
 const ASSETS = [
   './',
   './index.html',
