@@ -112,6 +112,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sgrid .k{font-size:12px;color:var(--muted)}.sgrid .v{font-weight:800;font-size:17px;color:var(--kpi)}
 .day{margin-top:16px}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px}
+.hbtn{padding:8px 12px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:13px}
+.addday{margin-left:8px;width:26px;height:26px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-weight:800;vertical-align:middle}
+.qpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qpick button{padding:6px 12px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:14px}
 .dayh b{font-size:15px}.dayh span{font-size:13px;color:var(--muted)}.dayh span b{color:var(--text);font-size:13px}
 .rows{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 14px;border-top:1px solid var(--line)}
@@ -212,7 +216,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
 
   <!-- HISTORY -->
   <section class="view" id="v-history">
-    <div class="top"><h1>History</h1></div>
+    <div class="top"><h1>History</h1><button class="hbtn" id="h-add">＋ Add past entry</button></div>
     <input class="search" id="q" type="search" placeholder="🔍 Amount, note, date or time" autocomplete="off">
     <div class="chips" id="filters">
       <button class="fchip on" data-f="this">This Month</button>
@@ -290,7 +294,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <input type="file" id="b-file" accept="application/json,.json" class="hidden">
     </div>
-    <div class="ver">Toll Budget v1.3</div>
+    <div class="ver">Toll Budget v1.4</div>
   </section>
 </div>
 
@@ -306,6 +310,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
   <form method="dialog" class="sheet" id="tx-form">
     <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="tx-title">Edit Transaction</h3><button type="button" class="ib" id="tx-close">✕</button></div>
     <div class="field"><label for="tx-amount">Amount (฿)</label><input id="tx-amount" type="number" inputmode="decimal" min="0" step="any" required></div>
+    <div class="qpick" id="tx-qpick"></div>
     <div class="field inrow">
       <div><label for="tx-date">Date</label><input id="tx-date" type="date" required></div>
       <div><label for="tx-time">Time</label><input id="tx-time" type="time" required></div>
@@ -313,6 +318,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
     <div class="field"><label for="tx-note">Note</label><input id="tx-note" type="text" maxlength="80" placeholder="e.g. ไปทำงาน"></div>
     <div class="actions">
       <button type="button" class="btn danger" id="tx-delete">Delete</button>
+      <button type="button" class="btn" id="tx-next">Save + Next</button>
       <button type="submit" class="btn pri" id="tx-save">Save</button>
     </div>
   </form>
@@ -495,7 +501,7 @@ function addTx(amount, note, date = new Date()) {
   if (navigator.vibrate) navigator.vibrate(30);
   lastAdded = t.id;
   renderAll();
-  toast(`✓ Added ${amt(t.amount)} · ${fmtTime(date)}`, true);
+  toast(`✓ Added ${amt(t.amount)} · ${dkey(date) === dkey(new Date()) ? '' : fmtDate(date) + ' '}${fmtTime(date)}`, true);
 }
 $('quick').addEventListener('click', e => {
   const b = e.target.closest('.qbtn'); if (!b) return;
@@ -563,7 +569,7 @@ function renderHistory() {
   let html = '';
   days.forEach((list, k) => {
     const d = new Date(list[0].ts);
-    html += `<div class="day"><div class="dayh"><b>${fmtDate(d)}</b><span class="num">${list.length} trip${list.length > 1 ? 's' : ''} · <b>${amt(sum(list))}</b></span></div><div class="rows">`;
+    html += `<div class="day"><div class="dayh"><b>${fmtDate(d)}</b><span class="num">${list.length} trip${list.length > 1 ? 's' : ''} · <b>${amt(sum(list))}</b><button class="addday" data-d="${k}" aria-label="Add to this day">＋</button></span></div><div class="rows">`;
     list.forEach(t => {
       const dt = new Date(t.ts);
       html += `<div class="row num" data-id="${t.id}"><span class="tm">${fmtTime(dt)}</span><span class="am">${amt(t.amount)}</span><span class="nt">${esc(t.note) || '&nbsp;'}</span>` +
@@ -574,6 +580,7 @@ function renderHistory() {
   $('list').innerHTML = html;
 }
 $('list').addEventListener('click', e => {
+  const ad = e.target.closest('.addday'); if (ad) return openSheet(null, ad.dataset.d);
   const row = e.target.closest('.row'); if (!row) return;
   const t = S.tx.find(x => x.id === row.dataset.id); if (!t) return;
   if (e.target.closest('.del')) return delTx(t);
@@ -599,10 +606,15 @@ $('q').addEventListener('input', e => { F.q = e.target.value; renderHistory(); }
 
 // ---------- EDIT SHEET ----------
 let editing = null;
-function openSheet(t) {
+function openSheet(t, presetDay) {
   editing = t;
-  const d = t ? new Date(t.ts) : new Date();
+  let d = t ? new Date(t.ts) : new Date();
+  if (!t && presetDay) { const [y, m, dd] = presetDay.split('-').map(Number); const n = new Date(); d = new Date(y, m - 1, dd, n.getHours(), n.getMinutes()); }
   $('tx-title').textContent = t ? 'Edit Transaction' : 'Add Transaction';
+  $('tx-qpick').classList.toggle('hidden', !!t);
+  $('tx-qpick').innerHTML = S.settings.quick.map(v => `<button type="button" data-v="${v}">${money(v, 2)}</button>`).join('');
+  $('tx-next').classList.toggle('hidden', !!t);
+  $('tx-date').max = dkey(new Date());
   $('tx-amount').value = t ? t.amount : '';
   $('tx-date').value = dkey(d);
   $('tx-time').value = fmtTime(d);
@@ -613,23 +625,33 @@ function openSheet(t) {
 }
 $('tx-close').addEventListener('click', () => $('sheet').close());
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
-$('tx-form').addEventListener('submit', e => {
-  e.preventDefault();
+function saveSheet(next) {
   const a = parseFloat($('tx-amount').value);
   if (!(a > 0)) { $('tx-amount').focus(); return; }
+  if (!$('tx-date').value || !$('tx-time').value) return;
   const [y, m, d] = $('tx-date').value.split('-').map(Number);
   const [hh, mm] = $('tx-time').value.split(':').map(Number);
   const dt = new Date(y, m - 1, d, hh, mm);
   if (isNaN(dt)) return;
+  if (dkey(dt) > dkey(new Date())) { toast('⚠ Date cannot be in the future'); return; }
   if (editing) {
     Object.assign(editing, { amount: a, ts: dt.getTime(), note: $('tx-note').value.trim() });
     save(); renderAll(); toast('✓ Saved');
     $('sheet').close();
+  } else if (next) {
+    // keep the sheet open on the same date for fast back-filling
+    addTx(a, $('tx-note').value.trim(), dt);
+    $('tx-amount').value = ''; $('tx-note').value = '';
+    $('tx-amount').focus();
   } else {
     $('sheet').close();
     addTx(a, $('tx-note').value.trim(), dt);
   }
-});
+}
+$('tx-form').addEventListener('submit', e => { e.preventDefault(); saveSheet(false); });
+$('tx-next').addEventListener('click', () => saveSheet(true));
+$('tx-qpick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('tx-amount').value = b.dataset.v; });
+$('h-add').addEventListener('click', () => openSheet(null, F.mode === 'date' ? F.date : dkey(new Date(Date.now() - 864e5))));
 $('tx-delete').addEventListener('click', () => { if (editing && delTx(editing)) $('sheet').close(); });
 
 // ---------- BUDGET ----------
