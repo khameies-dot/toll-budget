@@ -45,38 +45,49 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .s-ok{color:var(--ok);background:var(--ok-soft)}.s-warn{color:var(--warn);background:var(--warn-soft)}
 .s-crit{color:var(--crit);background:var(--crit-soft)}.s-bad{color:var(--bad);background:var(--bad-soft)}
 .s-none{color:var(--muted);background:var(--surface-2)}
+/* brand header */
+.brand{display:flex;justify-content:space-between;align-items:flex-start;margin:2px 2px 14px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary)}
+.eyebrow.sec{color:var(--muted);margin:22px 2px 10px}
+.brand-m{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.theme-tg{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:700;font-size:14px}
 /* hero */
-.hero .lbl{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.hero .big{font-size:46px;font-weight:800;letter-spacing:-.02em;color:var(--kpi);line-height:1.1;margin:4px 0 2px}
-.hero .big.over{color:var(--bad)}
-.hero .safe{font-size:17px;color:var(--text)}
-.hero .safe b{color:var(--primary);font-size:20px}
-.hero .safe small{color:var(--muted);font-size:13px;margin-left:4px}
-.bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:14px 0 8px}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);width:0;transition:width .35s ease,background .2s}
-.hero .sub{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
-.cta{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--primary);color:var(--on-primary);font-weight:700}
-.risk{margin-top:10px;border-radius:14px;padding:12px 14px;background:var(--warn-soft);color:var(--text);font-size:14px;border-left:4px solid var(--warn)}
+.hero{border-radius:24px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#1F6BFF 0%,#1550D8 55%,#0D3FB0 100%);box-shadow:0 10px 28px rgba(29,91,255,.28)}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#2A5FD6 0%,#1A44A8 55%,#12347F 100%);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.hero .lbl{font-size:13px;font-weight:500;color:rgba(255,255,255,.85)}
+.hero .chip{background:rgba(255,255,255,.95);font-size:12px;padding:4px 9px}
+.hero .big{font-size:44px;font-weight:800;letter-spacing:-.01em;line-height:1.1;margin:8px 0 6px}
+.hero .safe{font-size:15px;font-weight:600}
+.hero .safe b{font-weight:800}
+.hero .safe small{color:rgba(255,255,255,.75);font-size:12px;font-weight:500;margin-left:4px}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:18px 0 8px}
+.bar i{display:block;height:100%;border-radius:99px;background:#fff;width:0;transition:width .35s ease}
+.hero .sub{font-size:11px;color:rgba(255,255,255,.85);display:flex;justify-content:space-between}
+.cta{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#fff;color:#1550D8;font-weight:800}
+.risk{margin-top:12px;border-radius:14px;padding:11px 14px;background:var(--warn-soft);color:var(--text);font-size:13px}
 .risk b{color:var(--warn)}
 .risk div+div{margin-top:6px}
+.okline{margin-top:12px;border-radius:14px;padding:11px 14px;background:var(--ok-soft);color:var(--ok);font-size:13px;font-weight:700}
 .hidden{display:none!important}
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;font-weight:700}
 .link{color:var(--primary);font-weight:600;font-size:14px;padding:6px 4px}
 /* quick add */
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.qbtn{height:64px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-size:20px;font-weight:800;color:var(--kpi);
-  border:1.5px solid var(--line);transition:transform .08s,background .15s}
-.qbtn:active{transform:scale(.95);background:var(--primary-soft)}
+.qbtn{height:60px;border-radius:14px;background:var(--primary-soft);font-size:18px;font-weight:800;color:var(--primary);
+  border:1px solid rgba(29,91,255,.14);transition:transform .08s,background .15s,color .15s}
+.qbtn:active{transform:scale(.95)}
 .qbtn.hit{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.qlinks{display:flex;justify-content:space-between;margin-top:6px}
 .other{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1.5px dashed var(--line);color:var(--muted);font-weight:600}
 .today{margin:12px 2px 0;font-size:14px;color:var(--muted)}
 .today b{color:var(--text)}
 /* kpis */
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.kpi{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px}
-.kpi .k{font-size:12px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
-.kpi .v{font-size:24px;font-weight:800;color:var(--kpi);margin-top:2px}
-.kpi .h{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi .k{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:800;color:var(--kpi);margin-top:4px}
+.kpi .h{font-size:11px;color:var(--muted);margin-top:2px}
 .tag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary)}
 /* history */
 .search{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);outline:none}
@@ -131,8 +142,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
   padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center;z-index:5}
 nav .in{max-width:480px;width:100%;display:flex}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:12px;font-weight:600;color:var(--muted)}
-nav button .ic{font-size:20px;line-height:1}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+nav button .ic{font-size:16px;line-height:1}
 nav button.on{color:var(--primary)}
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 78px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
@@ -158,28 +169,35 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
 
   <!-- HOME -->
   <section class="view on" id="v-home">
-    <div class="top"><span class="month" id="h-month"></span><span class="chip s-ok" id="h-status">On Track</span></div>
-    <div class="card hero">
-      <div class="lbl" id="h-lbl">Remaining Budget</div>
+    <div class="brand">
+      <div><div class="eyebrow">Toll Budget</div><div class="brand-m" id="h-month"></div></div>
+      <button class="theme-tg" id="theme-tg" aria-label="Toggle dark mode"><span id="theme-ic">🌙</span><span id="theme-tx">Dark</span></button>
+    </div>
+    <div class="hero">
+      <div class="hero-top"><div class="lbl" id="h-lbl">Remaining Budget</div><span class="chip s-ok" id="h-status">On Track</span></div>
       <div class="big num" id="h-remaining">฿0</div>
       <div class="safe num" id="h-safe"></div>
       <div class="bar"><i id="h-bar"></i></div>
       <div class="sub num"><span id="h-spent"></span><span id="h-budget"></span></div>
       <button class="cta hidden" id="h-setbudget">Set monthly budget →</button>
     </div>
-    <div id="h-risk" class="risk hidden"></div>
 
-    <div class="sec-h"><span>Quick Add</span><button class="link" id="btn-edit-quick">⚙ Edit Quick Amounts</button></div>
+    <div class="eyebrow sec">Quick Add · Tap to save</div>
     <div class="quick" id="quick"></div>
-    <button class="other" id="btn-other">+ Other amount / back-date</button>
-    <div class="today num" id="h-today"></div>
-
-    <div class="kpis">
-      <div class="kpi"><div class="k">Safe / Day <span class="tag" id="k-safe-tag">AUTO</span></div><div class="v num" id="k-safe"></div><div class="h num" id="k-safe-h"></div></div>
-      <div class="kpi"><div class="k">Avg / Active Day</div><div class="v num" id="k-avg"></div><div class="h num" id="k-avg-h"></div></div>
-      <div class="kpi"><div class="k">Budget Used</div><div class="v num" id="k-used"></div><div class="h num" id="k-used-h"></div></div>
-      <div class="kpi"><div class="k">Projected Month-End</div><div class="v num" id="k-proj"></div><div class="h num" id="k-proj-h"></div></div>
+    <div class="qlinks">
+      <button class="link" id="btn-edit-quick">⚙ Edit Quick Amounts</button>
+      <button class="link" id="btn-other">+ Other amount</button>
     </div>
+
+    <div class="eyebrow sec">This Month</div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Safe / Day</div><div class="v num" id="k-safe"></div><div class="h num" id="k-safe-h"></div></div>
+      <div class="kpi"><div class="k">Auto Recommend</div><div class="v num" id="k-auto"></div><div class="h num">Remaining ÷ days left</div></div>
+      <div class="kpi"><div class="k">Avg. Spending</div><div class="v num" id="k-avg"></div><div class="h num" id="k-avg-h">Per active day</div></div>
+      <div class="kpi"><div class="k">Budget Used</div><div class="v num" id="k-used"></div><div class="h num" id="k-used-h"></div></div>
+    </div>
+    <div id="h-risk" class="risk hidden"></div>
+    <div id="h-ok" class="okline num hidden"></div>
   </section>
 
   <!-- HISTORY -->
@@ -262,12 +280,12 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <input type="file" id="b-file" accept="application/json,.json" class="hidden">
     </div>
-    <div class="ver">Toll Budget v1.0</div>
+    <div class="ver">Toll Budget v1.1</div>
   </section>
 </div>
 
 <nav><div class="in">
-  <button class="on" data-v="home"><span class="ic">🏠</span>Home</button>
+  <button class="on" data-v="home"><span class="ic">⌂</span>Home</button>
   <button data-v="history"><span class="ic">☷</span>History</button>
   <button data-v="budget"><span class="ic">◎</span>Budget</button>
 </div></nav>
@@ -381,12 +399,12 @@ function applyTheme() {
   document.documentElement.setAttribute('data-theme', t);
   $('meta-theme').setAttribute('content', t === 'dark' ? '#0D1829' : '#F4F7FC');
 }
-mq.addEventListener && mq.addEventListener('change', applyTheme);
+mq.addEventListener && mq.addEventListener('change', () => { applyTheme(); if (S) renderHome(); });
 
 // ---------- HOME ----------
 function renderHome() {
   const c = calc();
-  $('h-month').textContent = fmtMonth(c.mk);
+  $('h-month').textContent = MONTHS_FULL[+c.mk.slice(5) - 1];
   const st = $('h-status'); st.className = 'chip ' + c.status.cls; st.textContent = c.status.label;
   const noBudget = c.budget <= 0;
   $('h-setbudget').classList.toggle('hidden', !noBudget);
@@ -404,10 +422,13 @@ function renderHome() {
     $('h-safe').innerHTML = `Safe to spend <b>${money(c.remaining <= 0 ? 0 : c.safe)}</b> / day` +
       (c.manual ? `<small>My limit · Auto ${money(c.auto)}</small>` : `<small>${c.remDays} days left</small>`);
   }
-  const bar = $('h-bar'); bar.style.width = Math.min(100, c.pct * 100) + '%'; bar.style.background = c.status.bar;
-  $('h-spent').textContent = `${money(c.spent)} spent`;
+  const bar = $('h-bar'); bar.style.width = Math.min(100, c.pct * 100) + '%';
+  $('h-spent').textContent = `${money(c.spent)} spent` + (c.todayTx.length ? ` · today ${amt(sum(c.todayTx))}` : '');
   $('h-budget').textContent = noBudget ? '' : `Budget ${money(c.budget)}`;
   const r = $('h-risk'); r.classList.toggle('hidden', !c.risks.length); r.innerHTML = c.risks.map(x => `<div>${x}</div>`).join('');
+  const ok = $('h-ok'); const showOk = !noBudget && !c.risks.length && c.spent <= c.budget && c.spent > 0;
+  ok.classList.toggle('hidden', !showOk);
+  ok.textContent = showOk ? `● On pace — projected ${money(c.projected)} by month end` : '';
 
   // quick buttons
   const q = $('quick');
@@ -415,22 +436,23 @@ function renderHome() {
     q.innerHTML = S.settings.quick.map((v, i) => `<button class="qbtn num" data-i="${i}">${money(v, 2)}</button>`).join('');
     q.dataset.sig = S.settings.quick.join(',');
   }
-  $('h-today').innerHTML = c.todayTx.length
-    ? `Today · <b>${c.todayTx.length} trip${c.todayTx.length > 1 ? 's' : ''}</b> · <b>${amt(sum(c.todayTx))}</b>`
-    : 'Today · no trips yet';
-
   // KPIs
-  $('k-safe-tag').textContent = c.manual ? 'MANUAL' : 'AUTO';
   $('k-safe').textContent = noBudget ? '—' : money(c.remaining <= 0 ? 0 : c.safe);
-  $('k-safe-h').textContent = noBudget ? 'set budget' : (c.manual ? `Auto rec. ${money(c.auto)}` : `${money(Math.max(0, c.remaining))} ÷ ${c.remDays} days`);
+  $('k-safe-h').textContent = noBudget ? 'Set budget first' : (c.manual ? 'Manual limit' : 'Auto calculated');
+  $('k-auto').textContent = noBudget ? '—' : money(c.auto);
   $('k-avg').textContent = c.activeDays ? money(c.avgActive) : '—';
-  $('k-avg-h').textContent = `${c.activeDays} active day${c.activeDays === 1 ? '' : 's'}`;
+  $('k-avg').style.color = (!noBudget && c.activeDays && c.avgActive > c.safe) ? 'var(--crit)' : '';
+  $('k-avg-h').textContent = `Per active day · ${c.activeDays} day${c.activeDays === 1 ? '' : 's'}`;
   $('k-used').textContent = noBudget ? '—' : Math.round(c.pct * 100) + '%';
-  $('k-used-h').textContent = noBudget ? '' : `${money(c.spent)} of ${money(c.budget)}`;
-  $('k-proj').textContent = c.spent ? money(c.projected) : '—';
-  $('k-proj').style.color = (!noBudget && c.projected > c.budget && c.day >= 3) ? 'var(--bad)' : '';
-  $('k-proj-h').textContent = noBudget ? 'at current pace' : (c.projected > c.budget ? `${money(c.projected - c.budget)} over budget` : `${money(c.budget - c.projected)} under budget`);
+  $('k-used').style.color = (noBudget || c.status.cls === 's-ok') ? '' : c.status.bar;
+  $('k-used-h').textContent = noBudget ? 'Monthly target' : `of ${money(c.budget)} monthly target`;
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  $('theme-ic').textContent = dark ? '☀' : '🌙'; $('theme-tx').textContent = dark ? 'Light' : 'Dark';
 }
+$('theme-tg').addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  S.settings.theme = dark ? 'light' : 'dark'; save(); applyTheme(); renderAll();
+});
 
 let lastAdded = null, toastTimer = null;
 const lastTap = {};
