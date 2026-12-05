@@ -205,7 +205,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
 
     <div class="eyebrow sec">This Month</div>
     <div class="kpis">
-      <div class="kpi"><div class="k">Safe / Day</div><div class="v num" id="k-safe"></div><div class="h num" id="k-safe-h"></div></div>
+      <div class="kpi"><div class="k">Safe / Workday</div><div class="v num" id="k-safe"></div><div class="h num" id="k-safe-h"></div></div>
       <div class="kpi"><div class="k" id="k2-k">Projected Month-End</div><div class="v num" id="k-auto"></div><div class="h num" id="k2-h"></div></div>
       <div class="kpi"><div class="k">Avg. Spending</div><div class="v num" id="k-avg"></div><div class="h num" id="k-avg-h">Per active day</div></div>
       <div class="kpi"><div class="k">Budget Used</div><div class="v num" id="k-used"></div><div class="h num" id="k-used-h"></div></div>
@@ -259,7 +259,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
         <button data-m="auto">Auto</button><button data-m="manual">Manual Override</button>
       </div>
       <div class="field hidden" id="b-manual-wrap">
-        <label for="b-manual">My Limit (฿ / day)</label>
+        <label for="b-manual">My Limit (฿ / workday)</label>
         <div class="inrow">
           <input type="number" inputmode="decimal" min="0" id="b-manual">
           <button class="btn pri" id="b-save-manual" style="flex:0 0 auto">Save</button>
@@ -267,7 +267,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <div class="compare num"><span>Auto recommendation</span><b id="b-auto"></b></div>
       <div class="compare num"><span>Active allowance</span><b id="b-active"></b></div>
-      <p class="hint">Auto = Remaining Budget ÷ Remaining Days (today included).</p>
+      <p class="hint">Auto = Remaining Budget ÷ workdays left (Mon–Fri, today included). Sat/Sun count as no-expressway days.</p>
     </div>
 
     <div class="card">
@@ -294,7 +294,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <input type="file" id="b-file" accept="application/json,.json" class="hidden">
     </div>
-    <div class="ver">Toll Budget v1.4</div>
+    <div class="ver">Toll Budget v1.5</div>
   </section>
 </div>
 
@@ -378,15 +378,22 @@ function calc(now = new Date()) {
   const spent = sum(txm);
   const budget = getBudget(mk);
   const remaining = budget - spent;
-  const remDays = dim - day + 1;                       // today included
-  const auto = Math.max(0, Math.floor(remaining / remDays));
+  // Workdays = Mon–Fri. Sat/Sun are treated as no-expressway days (weekday comes from the calendar via getDay()).
+  const isWD = dd => { const w = new Date(y, m, dd).getDay(); return w !== 0 && w !== 6; };
+  const countWD = (from, to) => { let n = 0; for (let dd = from; dd <= to; dd++) if (isWD(dd)) n++; return n; };
+  const totalWD = countWD(1, dim);
+  const todayWD = isWD(day);
+  const remWD = countWD(day, dim);                     // today included if it is a workday
+  const elapsedWD = countWD(1, day);                   // workdays so far, today included
+  const remDays = remWD;
+  const auto = remWD > 0 ? Math.max(0, Math.floor(remaining / remWD)) : 0;
   const manual = S.settings.safeMode === 'manual';
   const manualVal = Number(S.settings.manualDaily) || 0;
   const safe = manual ? manualVal : auto;
   const activeDays = new Set(txm.map(t => dkey(new Date(t.ts)))).size;
   const avgActive = activeDays ? spent / activeDays : 0;
   const pct = budget > 0 ? spent / budget : 0;
-  const projected = spent / day * dim;                 // pace-based month-end projection
+  const projected = elapsedWD > 0 ? spent / elapsedWD * totalWD : spent;   // pace per workday × workdays in month
   const tk = dkey(now);
   const todayTx = txm.filter(t => dkey(new Date(t.ts)) === tk);
 
@@ -400,12 +407,12 @@ function calc(now = new Date()) {
 
   // Risk signals (early warning before % thresholds trip)
   const risks = [];
-  if (budget > 0 && spent <= budget && day >= 3 && projected > budget)
+  if (budget > 0 && spent <= budget && elapsedWD >= 2 && projected > budget)
     risks.push(`<b>⚠ Budget Risk</b> — at your current pace you'll spend <b>${money(projected)}</b> by month end (budget ${money(budget)}).`);
   if (budget > 0 && manual && remaining > 0 && manualVal > auto)
-    risks.push(`<b>⚠ Limit too high</b> — My Limit ${money(manualVal)}/day is above what's left per day (${money(auto)}).`);
+    risks.push(`<b>⚠ Limit too high</b> — My Limit ${money(manualVal)}/workday is above what's left per workday (${money(auto)}).`);
 
-  return { mk, dim, day, txm, spent, budget, remaining, remDays, auto, manual, manualVal, safe, activeDays, avgActive, pct, projected, todayTx, status, risks };
+  return { mk, dim, day, totalWD, todayWD, remWD, elapsedWD, txm, spent, budget, remaining, remDays, auto, manual, manualVal, safe, activeDays, avgActive, pct, projected, todayTx, status, risks };
 }
 
 // ---------- theme ----------
@@ -431,24 +438,25 @@ function renderHome() {
   } else if (c.remaining < 0) {
     $('h-lbl').textContent = 'Over Budget';
     $('h-remaining').textContent = money(-c.remaining); $('h-remaining').classList.add('over');
-    $('h-safe').innerHTML = `Safe to spend <b>฿0</b> / day`;
+    $('h-safe').innerHTML = `Safe to spend <b>฿0</b> / workday`;
   } else {
     $('h-lbl').textContent = 'Remaining Budget';
     $('h-remaining').textContent = money(c.remaining); $('h-remaining').classList.remove('over');
-    $('h-safe').innerHTML = `Safe to spend <b>${money(c.remaining <= 0 ? 0 : c.safe)}</b> / day` +
-      (c.manual ? `<small>My limit · Auto ${money(c.auto)}</small>` : `<small>${c.remDays} days left</small>`);
+    $('h-safe').innerHTML = `Safe to spend <b>${money(c.remaining <= 0 ? 0 : c.safe)}</b> / workday` +
+      (c.manual ? `<small>My limit · Auto ${money(c.auto)}</small>` : `<small>${c.remWD} workdays left</small>`);
   }
   const bar = $('h-bar'); bar.style.width = Math.min(100, c.pct * 100) + '%';
   $('h-spent').textContent = `${money(c.spent)} spent this month`;
   // Today box: limit for today = start-of-day allowance (before today's spending), so it doesn't shrink as you spend
   const tSpent = sum(c.todayTx);
-  const tLimit = c.manual ? c.manualVal : Math.max(0, Math.floor((c.remaining + tSpent) / c.remDays));
+  // Weekend = no toll budget (limit 0). Workday limit = money left at start of today ÷ workdays left (today included).
+  const tLimit = !c.todayWD ? 0 : (c.manual ? c.manualVal : Math.max(0, Math.floor((c.remaining + tSpent) / c.remWD)));
   $('h-tbox').classList.toggle('hidden', noBudget && !tSpent);
   $('t-spent').textContent = amt(tSpent);
   $('t-spent').classList.toggle('over', !noBudget && tSpent > tLimit);
   $('t-trips').textContent = c.todayTx.length ? `${c.todayTx.length} trip${c.todayTx.length > 1 ? 's' : ''}` : 'No trips yet';
   $('t-limit').textContent = noBudget ? '—' : money(tLimit);
-  $('t-left').textContent = noBudget ? '' : (tSpent > tLimit ? `${money(tSpent - tLimit)} over` : `${money(tLimit - tSpent)} left`);
+  $('t-left').textContent = noBudget ? '' : (!c.todayWD && !tSpent ? 'Weekend · no toll day' : (tSpent > tLimit ? `${money(tSpent - tLimit)} over` : `${money(tLimit - tSpent)} left`));
   $('h-budget').textContent = noBudget ? '' : `Budget ${money(c.budget)}`;
   const r = $('h-risk'); r.classList.toggle('hidden', !c.risks.length); r.innerHTML = c.risks.map(x => `<div>${x}</div>`).join('');
   const ok = $('h-ok'); const showOk = !noBudget && !c.risks.length && c.spent <= c.budget && c.spent > 0;
@@ -469,12 +477,12 @@ function renderHome() {
     $('k2-k').textContent = 'Auto Recommend';
     $('k-auto').textContent = noBudget ? '—' : money(c.auto);
     $('k-auto').style.color = '';
-    $('k2-h').textContent = 'Remaining ÷ days left';
+    $('k2-h').textContent = 'Remaining ÷ workdays left';
   } else {
     const over = !noBudget && c.projected > c.budget;
     $('k2-k').textContent = 'Projected Month-End';
     $('k-auto').textContent = c.spent ? money(c.projected) : '—';
-    $('k-auto').style.color = (over && c.day >= 3) ? 'var(--bad)' : '';
+    $('k-auto').style.color = (over && c.elapsedWD >= 2) ? 'var(--bad)' : '';
     $('k2-h').textContent = noBudget || !c.spent ? 'At current pace' : (over ? `${money(c.projected - c.budget)} over budget` : `${money(c.budget - c.projected)} under budget`);
   }
   $('k-avg').textContent = c.activeDays ? money(c.avgActive) : '—';
@@ -662,8 +670,8 @@ function renderBudget() {
   document.querySelectorAll('#b-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.settings.safeMode));
   $('b-manual-wrap').classList.toggle('hidden', S.settings.safeMode !== 'manual');
   if (document.activeElement !== $('b-manual')) $('b-manual').value = S.settings.manualDaily;
-  $('b-auto').textContent = c.budget > 0 ? `${money(c.auto)} / day` : '—';
-  $('b-active').textContent = c.budget > 0 ? `${money(c.remaining <= 0 ? 0 : c.safe)} / day (${c.manual ? 'Manual' : 'Auto'})` : '—';
+  $('b-auto').textContent = c.budget > 0 ? `${money(c.auto)} / workday` : '—';
+  $('b-active').textContent = c.budget > 0 ? `${money(c.remaining <= 0 ? 0 : c.safe)} / workday (${c.manual ? 'Manual' : 'Auto'})` : '—';
   const qb = $('b-quick');
   if (!qb.contains(document.activeElement))
     qb.innerHTML = S.settings.quick.map((v, i) => `<input type="number" inputmode="decimal" min="1" step="any" value="${v}" data-i="${i}" aria-label="Quick amount ${i + 1}">`).join('');
@@ -684,7 +692,7 @@ $('b-mode').addEventListener('click', e => {
 $('b-save-manual').addEventListener('click', () => {
   const v = parseFloat($('b-manual').value);
   if (!(v >= 0)) return $('b-manual').focus();
-  S.settings.manualDaily = v; save(); $('b-manual').blur(); renderAll(); toast(`✓ My Limit ${money(v)} / day`);
+  S.settings.manualDaily = v; save(); $('b-manual').blur(); renderAll(); toast(`✓ My Limit ${money(v)} / workday`);
 });
 $('b-quick-save').addEventListener('click', () => {
   const vals = [...$('b-quick').querySelectorAll('input')].map(i => parseFloat(i.value));
