@@ -1,7 +1,7 @@
 # Toll Budget — Personal Expressway Expense & Budget Control
 
 **แอป:** https://khameies-dot.github.io/toll-budget/
-**เวอร์ชันปัจจุบัน:** v1.5 · **สถานะ:** ทดลองใช้จริง (ธ.ค. 2026)
+**เวอร์ชันปัจจุบัน:** v1.6 · **สถานะ:** ทดลองใช้จริง (ธ.ค. 2026)
 **ประเภท:** Progressive Web App (PWA) — ติดตั้งบนมือถือได้, ใช้งาน offline ได้, ไม่มีค่าใช้จ่าย
 
 ---
@@ -41,7 +41,7 @@
 |---|---|
 | **Capture** | Quick Add 8 ปุ่ม (บันทึกทันที + วันที่/เวลาอัตโนมัติ) · แก้ค่าปุ่มได้ · Undo 5 วินาที · กันกดเบิ้ล 0.8 วิ · + Other amount |
 | **Budget Control** | Monthly Budget · Remaining · Safe/Day (Auto + Manual Override) · Today Spent vs Today's Limit · Budget Alert 5 ระดับ · Budget Risk |
-| **Analysis** | History จัดกลุ่มรายวัน · ค้นหา (จำนวน/โน้ต/วันที่/เวลา) · Filter: This Month / Today / Date / Month / All · Monthly Summary (Total, Trips, Avg/Trip, Avg/Active Day) |
+| **Analysis** | History จัดกลุ่มรายวัน · ค้นหา (จำนวน/โน้ต/วันที่/เวลา) · Filter: This Month / Today / Date / Month / All · Monthly Summary (Total, Trips, Avg/Trip, Avg/Active Day) · **By amount: จำนวนใบต่อราคา** (แตะเพื่อกรอง) |
 | **Data Management** | Edit · Delete (ยืนยันก่อนลบ) · ลงย้อนหลัง (Add past entry, ＋ รายวัน, Save + Next) · Backup / Restore (JSON) |
 | **UX** | Mobile-first · Light / Dark · Modern Blue · Offline · ติดตั้งเป็นแอป |
 
@@ -177,6 +177,7 @@ toll-budget/
 | v1.1 | 4 Dec 2026 | Redesign หน้า Home ตาม mockup: header + ปุ่ม Dark, hero card สีน้ำเงิน, Quick Add สีฟ้าอ่อน, KPI "This Month" |
 | v1.2 | 4 Dec 2026 | KPI ช่อง 2 เปลี่ยนตามโหมด (Auto → Projected Month-End / Manual → Auto Recommend) |
 | v1.3 | 4 Dec 2026 | กล่อง Today Spent vs Today's Limit ใน hero card |
+| v1.6 | 5 Dec 2026 | History: สรุปจำนวนใบแยกตามราคา (By amount) + แตะเพื่อกรองเฉพาะราคานั้น |
 | v1.5 | 5 Dec 2026 | คำนวณตามวันทำงาน (จ.–ศ.): Safe/Workday, Today's Limit (เสาร์-อาทิตย์ = ฿0), Projected, Budget Risk |
 | v1.4 | 4 Dec 2026 | ลงรายการย้อนหลังใน History: ปุ่ม Add past entry, ＋ รายวัน, ปุ่มจำนวนเงินลัด, Save + Next, ห้ามวันอนาคต |
 

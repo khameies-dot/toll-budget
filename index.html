@@ -110,6 +110,19 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .summary .total small{font-size:14px;font-weight:600;color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .sgrid .k{font-size:12px;color:var(--muted)}.sgrid .v{font-weight:800;font-size:17px;color:var(--kpi)}
+.bya{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.bya-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.bya-h .link{font-size:12px;text-transform:none;letter-spacing:0;padding:2px 4px}
+.arow{display:grid;grid-template-columns:64px 1fr 58px 70px;align-items:center;gap:10px;width:100%;padding:7px 4px;border-radius:10px;text-align:left}
+.arow:active{background:var(--surface-2)}
+.arow.on{background:var(--primary-soft)}
+.arow.dim{opacity:.45}
+.arow .a{font-weight:800;color:var(--kpi)}
+.arow .bar2{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.arow .bar2 i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.arow .n{font-weight:700;text-align:right}
+.arow .n small{font-weight:500;color:var(--muted);font-size:12px}
+.arow .t{text-align:right;color:var(--muted);font-size:13px}
 .day{margin-top:16px}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px}
 .hbtn{padding:8px 12px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:13px}
@@ -235,6 +248,10 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
         <div><div class="k">Avg / Trip</div><div class="v" id="s-avgtrip"></div></div>
         <div><div class="k">Avg / Active Day</div><div class="v" id="s-avgday"></div></div>
       </div>
+      <div class="bya hidden" id="s-byamt-wrap">
+        <div class="bya-h"><span>By amount</span><button class="link hidden" id="s-amt-clear">✕ Show all</button></div>
+        <div id="s-byamt"></div>
+      </div>
     </div>
     <div id="list"></div>
   </section>
@@ -294,7 +311,7 @@ dialog::backdrop{background:rgba(5,12,25,.5)}
       </div>
       <input type="file" id="b-file" accept="application/json,.json" class="hidden">
     </div>
-    <div class="ver">Toll Budget v1.5</div>
+    <div class="ver">Toll Budget v1.6</div>
   </section>
 </div>
 
@@ -539,8 +556,8 @@ $('btn-edit-quick').addEventListener('click', () => { go('budget'); setTimeout((
 $('btn-other').addEventListener('click', () => openSheet(null));
 
 // ---------- HISTORY ----------
-const F = { mode: 'this', date: dkey(new Date()), month: mkey(new Date()), q: '' };
-function filtered() {
+const F = { mode: 'this', date: dkey(new Date()), month: mkey(new Date()), q: '', amt: null };
+function filtered(skipAmt) {
   const now = new Date();
   let arr = S.tx.slice();
   if (F.mode === 'this') arr = arr.filter(t => mkey(new Date(t.ts)) === mkey(now));
@@ -553,6 +570,7 @@ function filtered() {
     const hay = [String(t.amount), amt(t.amount), t.note, fmtDate(d), `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`, `${d.getDate()}/${d.getMonth() + 1}`, fmtTime(d), dkey(d)].join(' ').toLowerCase();
     return hay.includes(q);
   });
+  if (!skipAmt && F.amt != null) arr = arr.filter(t => Number(t.amount) === F.amt);
   return arr.sort((a, b) => b.ts - a.ts);
 }
 function filterLabel() {
@@ -568,7 +586,19 @@ function renderHistory() {
   const total = sum(arr);
   const days = new Map();
   arr.forEach(t => { const k = dkey(new Date(t.ts)); if (!days.has(k)) days.set(k, []); days.get(k).push(t); });
-  $('s-label').textContent = filterLabel() + (F.q.trim() ? ` · “${F.q.trim()}”` : '');
+  // Breakdown by amount (count of tickets per price) — based on period + search, before the amount filter
+  const base = filtered(true);
+  const by = new Map();
+  base.forEach(t => { const a = Number(t.amount); const o = by.get(a) || { n: 0, total: 0 }; o.n++; o.total += a; by.set(a, o); });
+  const rows = [...by.entries()].sort((x, y) => y[1].n - x[1].n || y[0] - x[0]);
+  const maxN = rows.length ? rows[0][1].n : 1;
+  $('s-byamt-wrap').classList.toggle('hidden', !rows.length);
+  $('s-amt-clear').classList.toggle('hidden', F.amt == null);
+  $('s-byamt').innerHTML = rows.map(([a, o]) =>
+    `<button class="arow num${F.amt === a ? ' on' : ''}${F.amt != null && F.amt !== a ? ' dim' : ''}" data-a="${a}">` +
+    `<span class="a">${amt(a)}</span><span class="bar2"><i style="width:${Math.max(6, o.n / maxN * 100)}%"></i></span>` +
+    `<span class="n">${o.n} <small>ใบ</small></span><span class="t">${amt(o.total)}</span></button>`).join('');
+  $('s-label').textContent = filterLabel() + (F.q.trim() ? ` · “${F.q.trim()}”` : '') + (F.amt != null ? ` · ${amt(F.amt)} only` : '');
   $('s-total').innerHTML = `${amt(total)} <small>Total</small>`;
   $('s-trips').textContent = arr.length;
   $('s-avgtrip').textContent = arr.length ? money(total / arr.length) : '—';
@@ -611,6 +641,11 @@ $('filters').addEventListener('click', e => {
 $('f-date').addEventListener('change', e => { if (e.target.value) { F.date = e.target.value; renderHistory(); } });
 $('f-month').addEventListener('change', e => { if (e.target.value) { F.month = e.target.value; renderHistory(); } });
 $('q').addEventListener('input', e => { F.q = e.target.value; renderHistory(); });
+$('s-byamt').addEventListener('click', e => {
+  const b = e.target.closest('.arow'); if (!b) return;
+  const a = Number(b.dataset.a); F.amt = F.amt === a ? null : a; renderHistory();
+});
+$('s-amt-clear').addEventListener('click', () => { F.amt = null; renderHistory(); });
 
 // ---------- EDIT SHEET ----------
 let editing = null;
